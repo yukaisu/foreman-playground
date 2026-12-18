@@ -43,6 +43,92 @@ class CliTest(unittest.TestCase):
         code, out = self.run_cli("nope")
         self.assertEqual(code, 2)
         self.assertIn("用法", out)
+        self.assertIn("export", out)
+        self.assertIn("import", out)
+
+    def csv_path(self, name):
+        return str(Path(self.dir.name) / name)
+
+    def add_two_done_first(self):
+        self.run_cli("add", "買牛奶")
+        self.run_cli("add", "繳電費")
+        self.run_cli("done", "1")
+
+    def test_export_all(self):
+        self.add_two_done_first()
+        path = self.csv_path("待辦.csv")
+        self.assertEqual(self.run_cli("export", path), (0, f"匯出了 2 筆到 {path}\n"))
+        self.assertEqual(Path(path).read_bytes()[:3], b"\xef\xbb\xbf")
+        self.assertEqual(
+            Path(path).read_text(encoding="utf-8-sig").splitlines(),
+            ["編號,內容,做完了", "1,買牛奶,是", "2,繳電費,否"],
+        )
+
+    def test_export_undone(self):
+        self.add_two_done_first()
+        path = self.csv_path("待辦.csv")
+        for args in (("export", path, "--undone"), ("export", "--undone", path)):
+            self.assertEqual(self.run_cli(*args), (0, f"匯出了 1 筆到 {path}\n"))
+            self.assertEqual(
+                Path(path).read_text(encoding="utf-8-sig").splitlines(),
+                ["編號,內容,做完了", "2,繳電費,否"],
+            )
+
+    def test_import_appends_after_last_id(self):
+        self.run_cli("add", "買牛奶")
+        self.run_cli("add", "繳電費")
+        path = self.csv_path("in.csv")
+        Path(path).write_text("編號,內容,做完了\n7,訂會議室,否\n8,寄邀請信,否\n9,買便當,否\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("import", path), (0, "加了 3 筆\n"))
+        self.assertEqual(
+            self.run_cli("list"),
+            (0, "1. [ ] 買牛奶\n2. [ ] 繳電費\n3. [ ] 訂會議室\n4. [ ] 寄邀請信\n5. [ ] 買便當\n"),
+        )
+
+    def test_import_first_column_without_content_header(self):
+        path = self.csv_path("名單.csv")
+        Path(path).write_text("項目,負責人\n訂會議室,小王\n寄邀請信,小李\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("import", path), (0, "加了 2 筆\n"))
+        self.assertEqual(self.run_cli("list"), (0, "1. [ ] 訂會議室\n2. [ ] 寄邀請信\n"))
+
+    def test_import_done_column(self):
+        path = self.csv_path("a.csv")
+        Path(path).write_text("內容,做完了\n甲,是\n乙,否\n丙,\n丁, 是 \n", encoding="utf-8")
+        self.assertEqual(self.run_cli("import", path), (0, "加了 4 筆\n"))
+        path2 = self.csv_path("b.csv")
+        Path(path2).write_text("內容\n戊\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("import", path2), (0, "加了 1 筆\n"))
+        self.assertEqual(
+            self.run_cli("list"),
+            (0, "1. [x] 甲\n2. [ ] 乙\n3. [ ] 丙\n4. [x] 丁\n5. [ ] 戊\n"),
+        )
+
+    def test_import_big5(self):
+        path = self.csv_path("big5.csv")
+        Path(path).write_bytes("內容\n訂會議室\n".encode("cp950"))
+        self.assertEqual(self.run_cli("import", path), (0, "加了 1 筆\n"))
+        self.assertEqual(self.run_cli("list"), (0, "1. [ ] 訂會議室\n"))
+
+    def test_export_then_import(self):
+        self.add_two_done_first()
+        _, before = self.run_cli("list")
+        path = self.csv_path("待辦.csv")
+        self.run_cli("export", path)
+        Path(os.environ["TODO_FILE"]).unlink()
+        self.assertEqual(self.run_cli("list"), (0, "沒有待辦\n"))
+        self.assertEqual(self.run_cli("import", path), (0, "加了 2 筆\n"))
+        self.assertEqual(self.run_cli("list"), (0, before))
+
+    def test_import_skips_blank_rows(self):
+        path = self.csv_path("blank.csv")
+        Path(path).write_text("內容\n甲\n\n   \n乙\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("import", path), (0, "加了 2 筆\n"))
+        self.assertEqual(self.run_cli("list"), (0, "1. [ ] 甲\n2. [ ] 乙\n"))
+
+    def test_import_missing_file(self):
+        path = self.csv_path("沒有這個.csv")
+        self.assertEqual(self.run_cli("import", path), (1, f"找不到 {path}\n"))
+        self.assertFalse(Path(os.environ["TODO_FILE"]).exists())
 
 
 if __name__ == "__main__":
