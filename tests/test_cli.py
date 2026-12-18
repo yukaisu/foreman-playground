@@ -44,6 +44,121 @@ class CliTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("用法", out)
 
+    # ---- export / import ----
+
+    def path(self, name):
+        return str(Path(self.dir.name) / name)
+
+    def use_store(self, name):
+        os.environ["TODO_FILE"] = self.path(name)
+
+    def store_bytes(self):
+        return Path(os.environ["TODO_FILE"]).read_bytes()
+
+    def make_two(self):
+        self.run_cli("add", "買牛奶")
+        self.run_cli("add", "繳電費, 水費")
+        self.run_cli("done", "1")
+
+    def test_export_all(self):
+        self.make_two()
+        out_file = self.path("待辦.csv")
+        self.assertEqual(self.run_cli("export", out_file), (0, f"匯出了 2 筆到 {out_file}\n"))
+        raw = Path(out_file).read_bytes()
+        self.assertEqual(raw[:3], b"\xef\xbb\xbf")
+        text = Path(out_file).read_text(encoding="utf-8-sig")
+        self.assertEqual(text.splitlines(), ["編號,內容,做完了", "1,買牛奶,是", '2,"繳電費, 水費",否'])
+
+    def test_export_undone_only(self):
+        self.make_two()
+        out_file = self.path("待辦.csv")
+        for args in (("export", out_file, "--undone"), ("export", "--undone", out_file)):
+            Path(out_file).unlink(missing_ok=True)
+            self.assertEqual(self.run_cli(*args), (0, f"匯出了 1 筆到 {out_file}\n"))
+            text = Path(out_file).read_text(encoding="utf-8-sig")
+            self.assertEqual(text.splitlines(), ["編號,內容,做完了", '2,"繳電費, 水費",否'])
+
+    def test_import_appends(self):
+        self.run_cli("add", "甲")
+        self.run_cli("add", "乙")
+        src = self.path("別人的.csv")
+        Path(src).write_text("編號,內容,做完了\n7,訂會議室,是\n8,寄報價單,否\n9,買咖啡豆,是\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("import", src), (0, "加了 3 筆\n"))
+        self.assertEqual(
+            self.run_cli("list"),
+            (0, "1. [ ] 甲\n2. [ ] 乙\n3. [ ] 訂會議室\n4. [ ] 寄報價單\n5. [ ] 買咖啡豆\n"),
+        )
+
+    def test_import_with_and_without_bom(self):
+        content = "編號,內容,做完了\n1,訂會議室,否\n2,寄報價單,是\n"
+        outputs = []
+        for enc in ("utf-8-sig", "utf-8"):
+            src = self.path(f"{enc}.csv")
+            Path(src).write_text(content, encoding=enc)
+            self.use_store(f"todo-{enc}.json")
+            self.assertEqual(self.run_cli("import", src), (0, "加了 2 筆\n"))
+            outputs.append(self.run_cli("list")[1])
+        self.assertTrue(Path(self.path("utf-8-sig.csv")).read_bytes().startswith(b"\xef\xbb\xbf"))
+        self.assertFalse(Path(self.path("utf-8.csv")).read_bytes().startswith(b"\xef\xbb\xbf"))
+        self.assertEqual(outputs[0], outputs[1])
+        self.assertTrue(outputs[0].startswith("1. [ ] 訂會議室\n"))
+
+    def test_import_without_content_column(self):
+        src = self.path("a.csv")
+        Path(src).write_text("事項,備註\n訂會議室,週五\n\n,沒有事項\n寄報價單,\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("import", src), (0, "加了 2 筆\n"))
+        self.assertEqual(self.run_cli("list"), (0, "1. [ ] 訂會議室\n2. [ ] 寄報價單\n"))
+
+    def test_export_then_import_roundtrip(self):
+        texts = ["有,逗號", '有"雙引號"', "有\n換行"]
+        items = []
+        for t in texts:
+            cli.add(items, t)
+        cli.save(items)
+        out_file = self.path("x.csv")
+        self.assertEqual(self.run_cli("export", out_file)[0], 0)
+        self.use_store("other.json")
+        self.assertEqual(self.run_cli("import", out_file), (0, "加了 3 筆\n"))
+        self.assertEqual([i["text"] for i in cli.load()], texts)
+
+    def test_import_missing_file(self):
+        self.assertEqual(self.run_cli("import", "不存在.csv"), (1, "找不到 不存在.csv\n"))
+
+    def test_import_not_utf8(self):
+        self.run_cli("add", "原本的")
+        before = self.store_bytes()
+        src = self.path("big5.csv")
+        Path(src).write_text("編號,內容,做完了\n1,訂會議室,否\n", encoding="big5")
+        self.assertEqual(
+            self.run_cli("import", src), (1, "讀不懂這個檔的文字編碼，請存成 CSV UTF-8 再匯入\n")
+        )
+        self.assertEqual(self.store_bytes(), before)
+
+    def test_import_not_utf8_late_row(self):
+        self.run_cli("add", "原本的")
+        before = self.store_bytes()
+        src = self.path("late.csv")
+        good = "內容\n" + "".join(f"第 {n} 項\n" for n in range(1, 5001))
+        Path(src).write_bytes(good.encode("utf-8") + "訂會議室".encode("big5") + b"\n")
+        self.assertEqual(
+            self.run_cli("import", src), (1, "讀不懂這個檔的文字編碼，請存成 CSV UTF-8 再匯入\n")
+        )
+        self.assertEqual(self.store_bytes(), before)
+        self.assertEqual(self.run_cli("list"), (0, "1. [ ] 原本的\n"))
+
+    def test_export_import_bad_usage(self):
+        for args in (("export",), ("export", self.path("a.csv"), "--foo"), ("import",)):
+            code, out = self.run_cli(*args)
+            self.assertEqual(code, 2, args)
+            self.assertIn("用法", out)
+        self.assertFalse(Path(self.path("a.csv")).exists())
+
+    def test_usage_lists_new_commands(self):
+        code, out = self.run_cli()
+        self.assertEqual(code, 2)
+        self.assertIn("export <檔名> [--undone]", out)
+        self.assertIn("import <檔名>", out)
+
 
 if __name__ == "__main__":
     unittest.main()
