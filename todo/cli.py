@@ -1,9 +1,15 @@
-"""待辦的讀寫與三個指令。待辦存在 todo.json：[{"id": 1, "text": "買牛奶", "done": false}, …]。"""
+"""待辦的讀寫與五個指令。待辦存在 todo.json：[{"id": 1, "text": "買牛奶", "done": false}, …]。"""
+import csv
 import json
 import os
 from pathlib import Path
 
-USAGE = "用法：python3 -m todo add <內容> | list | done <編號>"
+USAGE = """用法：
+  python3 -m todo add <內容>
+  python3 -m todo list
+  python3 -m todo done <編號>
+  python3 -m todo export <檔名> [--undone]
+  python3 -m todo import <檔名>"""
 
 
 def store_path() -> Path:
@@ -43,6 +49,32 @@ def line(item: dict) -> str:
     return f"{item['id']}. [{'x' if item['done'] else ' '}] {item['text']}"
 
 
+def export_csv(items: list[dict], path: str, undone_only: bool) -> int:
+    """把待辦寫成 CSV（檔頭有 UTF-8 記號，Excel 打開中文才不會亂碼），回傳寫了幾筆。檔已存在就蓋掉。"""
+    rows = [i for i in items if not (undone_only and i["done"])]
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["編號", "內容", "做完了"])
+        for i in rows:
+            w.writerow([i["id"], i["text"], "是" if i["done"] else "否"])
+    return len(rows)
+
+
+def read_csv_texts(path: str) -> list[str]:
+    """把整個 CSV 讀完，回傳要加成待辦的內容。
+
+    第一列一律當標題；有「內容」欄就讀那欄，沒有就讀第一欄；空的格跳過。
+    檔裡有讀不懂的編碼時，UnicodeDecodeError 直接往外丟：要整個檔讀完才回傳，呼叫的人才不會只加到一半。
+    """
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.reader(f))
+    if not rows:
+        return []
+    header = [h.strip() for h in rows[0]]
+    col = header.index("內容") if "內容" in header else 0
+    return [r[col] for r in rows[1:] if len(r) > col and r[col].strip()]
+
+
 def main(argv: list[str]) -> int:
     if not argv:
         print(USAGE)
@@ -67,6 +99,29 @@ def main(argv: list[str]) -> int:
             return 1
         save(items)
         print(f"第 {item['id']} 筆做完了")
+        return 0
+    if cmd == "export":
+        undone_only = "--undone" in rest
+        names = [a for a in rest if a != "--undone"]
+        if len(names) == 1 and not names[0].startswith("-"):
+            n = export_csv(items, names[0], undone_only)
+            print(f"匯出了 {n} 筆到 {names[0]}")
+            return 0
+    if cmd == "import" and len(rest) == 1:
+        path = rest[0]
+        if not Path(path).is_file():
+            print(f"找不到 {path}")
+            return 1
+        try:
+            texts = read_csv_texts(path)
+        except UnicodeDecodeError:
+            print("讀不懂這個檔的文字編碼，請存成 CSV UTF-8 再匯入")
+            return 1
+        for t in texts:
+            add(items, t)
+        if texts:
+            save(items)
+        print(f"加了 {len(texts)} 筆")
         return 0
     print(USAGE)
     return 2

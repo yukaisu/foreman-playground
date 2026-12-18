@@ -9,6 +9,8 @@
 python3 -m todo add "買牛奶"      # 加一筆，印出編號
 python3 -m todo list              # 列出全部
 python3 -m todo done 1            # 把第 1 筆標成做完
+python3 -m todo export 待辦.csv   # 存成表格檔；加 --undone 只存沒做完的
+python3 -m todo import 別人的.csv # 把表格每一列加成一筆待辦
 ```
 
 待辦存在 repo 根目錄的 `todo.json`（不進版控）。網頁 `web/index.html` 讀同一份檔：在 repo 根目錄跑
