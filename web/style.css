@@ -1,0 +1,7 @@
+body { font-family: system-ui, "Noto Sans TC", sans-serif; margin: 0; background: #fafafa; color: #222; }
+main { max-width: 40rem; margin: 0 auto; padding: 1.5rem; }
+h1 { font-size: 1.6rem; margin: 0 0 0.5rem; }
+#count { margin: 0 0 1rem; }
+ul { list-style: none; padding: 0; margin: 0; }
+li { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 0.5rem; }
+li.done { text-decoration: line-through; color: #777; }

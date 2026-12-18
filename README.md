@@ -1,0 +1,23 @@
+# foreman-playground
+
+給 foreman（開發流程控制程式）練習用的小專案：一支記待辦的小指令、一頁列出待辦的小網頁、兩種測試、GitHub 自動檢查。
+這個 repo 弄壞沒關係，裡面的改動大多是 AI 照 foreman 的步驟表做的。
+
+## 用法
+
+```
+python3 -m todo add "買牛奶"      # 加一筆，印出編號
+python3 -m todo list              # 列出全部
+python3 -m todo done 1            # 把第 1 筆標成做完
+```
+
+待辦存在 repo 根目錄的 `todo.json`（不進版控）。網頁 `web/index.html` 讀同一份檔：在 repo 根目錄跑
+`python3 -m http.server 8000`，打開 `http://127.0.0.1:8000/web/`。
+
+## 測試
+
+```
+bash scripts/check.sh
+```
+
+跑兩種測試：`py`（`tests/` 底下的 unittest）與 `web`（`web/*.test.mjs`，用 node 內建的測試）。
