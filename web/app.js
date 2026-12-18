@@ -11,3 +11,8 @@ export function countLine(items) {
   const left = items.filter((i) => !i.done).length;
   return `還有 ${left} 件沒做完，共 ${items.length} 件`;
 }
+
+/** 清單要列哪些：勾了「只看沒做完的」就只留沒做完的，沒勾就全部。回新陣列，不改原本的。 */
+export function visibleItems(items, onlyLeft) {
+  return onlyLeft ? items.filter((i) => !i.done) : [...items];
+}
