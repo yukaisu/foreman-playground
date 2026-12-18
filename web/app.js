@@ -11,3 +11,13 @@ export function countLine(items) {
   const left = items.filter((i) => !i.done).length;
   return `還有 ${left} 件沒做完，共 ${items.length} 件`;
 }
+
+/** 要列出的待辦：onlyLeft 為真時只留沒做完的，順序不變；回新陣列。 */
+export function visibleItems(items, onlyLeft) {
+  return onlyLeft ? items.filter((i) => !i.done) : [...items];
+}
+
+/** 清單空著時要顯示的一行字：勾起來、有待辦、但全部做完時回「都做完了」，其他回空字串。 */
+export function emptyNote(items, onlyLeft) {
+  return onlyLeft && items.length > 0 && items.every((i) => i.done) ? "都做完了" : "";
+}
