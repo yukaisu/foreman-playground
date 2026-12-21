@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { countLine, foundLine, searchItems, sortItems, visibleItems } from "./app.js";
+import { countLine, foundLine, searchItems, sortItems, tallyLines, visibleItems } from "./app.js";
 
 const items = [
   { id: 1, text: "買牛奶", done: true },
@@ -94,4 +94,12 @@ test("搜尋：找到的筆數跟列出來的一樣", () => {
   const shown = searchItems(visibleItems(sortItems(searchList), true), "電");
   assert.equal(foundLine(shown, "電"), "找到 1 筆");
   assert.equal(shown.length, 1);
+});
+
+test("tally-9：有資料時分兩組算件數", () => {
+  assert.deepEqual(tallyLines(items), ["沒做完：2 件", "做完了：1 件"]);
+});
+
+test("tally-9：沒有待辦時兩組都是 0 件", () => {
+  assert.deepEqual(tallyLines([]), ["沒做完：0 件", "做完了：0 件"]);
 });

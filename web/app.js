@@ -29,3 +29,9 @@ export function foundLine(items, query) {
   if (query.trim() === "") return "";
   return `找到 ${items.length} 筆`;
 }
+
+/** tally-9 那塊的兩行：沒做完幾件、做完了幾件。字要跟 todo/cli.py 的 tally_lines 一樣（tally-7 印的那兩行）。 */
+export function tallyLines(items) {
+  const undone = items.filter((i) => !i.done).length;
+  return [`沒做完：${undone} 件`, `做完了：${items.length - undone} 件`];
+}
