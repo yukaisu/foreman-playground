@@ -12,6 +12,9 @@ li.done { text-decoration: line-through; color: #777; }
 .tools { display: flex; align-items: center; gap: 0.5rem 1rem; }
 #search { width: 14rem; font: inherit; padding: 0.4rem 0.6rem; border: 1px solid #ccc; border-radius: 6px; background: #fff; box-sizing: border-box; }
 #found { margin: 0 0 0.5rem; font-weight: bold; }
+.tally { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 0.75rem 1rem; margin: 0 0 1rem; }
+.tally h2 { font-size: 1rem; margin: 0 0 0.25rem; }
+.tally p { margin: 0; line-height: 1.6; }
 @media (max-width: 480px) {
   .bar, .tools { flex-direction: column; align-items: stretch; }
   .tools { gap: 0.5rem; }
