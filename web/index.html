@@ -11,8 +11,12 @@
     <h1>待辦</h1>
     <div class="bar">
       <p id="count"></p>
-      <label class="only-left"><input type="checkbox" id="only-left"> 只看沒做完的</label>
+      <div class="tools">
+        <input type="search" id="search" aria-label="搜尋待辦" autocomplete="off">
+        <label class="only-left"><input type="checkbox" id="only-left"> 只看沒做完的</label>
+      </div>
     </div>
+    <p id="found" hidden></p>
     <ul id="list"></ul>
   </main>
   <script type="module" src="main.js"></script>
