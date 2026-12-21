@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { countLine, sortItems, visibleItems } from "./app.js";
+import { countLine, foundLine, searchItems, sortItems, visibleItems } from "./app.js";
 
 const items = [
   { id: 1, text: "買牛奶", done: true },
@@ -41,4 +41,57 @@ test("只看沒做完的：不改原本的陣列", () => {
   visibleItems(items, true);
   assert.equal(items.length, 3);
   assert.deepEqual(items.map((i) => i.id), [1, 2, 3]);
+});
+
+const searchList = [
+  { id: 1, text: "繳電話費", done: true },
+  { id: 2, text: "買牛奶", done: false },
+  { id: 3, text: "電腦備份照片", done: false },
+  { id: 4, text: "Call Bob", done: false },
+];
+const ids = (list) => list.map((i) => i.id);
+
+test("搜尋：只留下含那幾個字的", () => {
+  const sorted = sortItems(searchList);
+  assert.deepEqual(ids(searchItems(sorted, "電")), [3, 1]);
+  assert.deepEqual(searchItems(sorted, "洗車"), []);
+});
+
+test("搜尋：英文不分大小寫", () => {
+  const sorted = sortItems(searchList);
+  assert.deepEqual(ids(searchItems(sorted, "bob")), [4]);
+  assert.deepEqual(ids(searchItems(sorted, "BOB")), [4]);
+});
+
+test("搜尋：前後空白不算", () => {
+  const sorted = sortItems(searchList);
+  assert.deepEqual(ids(searchItems(sorted, "  電 ")), ids(searchItems(sorted, "電")));
+  assert.deepEqual(ids(searchItems(sorted, "")), [2, 3, 4, 1]);
+  assert.deepEqual(ids(searchItems(sorted, "   ")), [2, 3, 4, 1]);
+});
+
+test("搜尋：跟只看沒做完的一起用", () => {
+  const sorted = sortItems(searchList);
+  assert.deepEqual(ids(searchItems(visibleItems(sorted, true), "電")), [3]);
+});
+
+test("搜尋：不改原本的陣列", () => {
+  searchItems(searchList, "電");
+  assert.equal(searchList.length, 4);
+  assert.deepEqual(ids(searchList), [1, 2, 3, 4]);
+  assert.notEqual(searchItems(searchList, ""), searchList);
+});
+
+test("搜尋：找到幾筆，框裡有字才寫", () => {
+  const sorted = sortItems(searchList);
+  assert.equal(foundLine(searchItems(sorted, "電"), "電"), "找到 2 筆");
+  assert.equal(foundLine(searchItems(sorted, "洗車"), "洗車"), "找到 0 筆");
+  assert.equal(foundLine(sorted, ""), "");
+  assert.equal(foundLine(sorted, "  "), "");
+});
+
+test("搜尋：找到的筆數跟列出來的一樣", () => {
+  const shown = searchItems(visibleItems(sortItems(searchList), true), "電");
+  assert.equal(foundLine(shown, "電"), "找到 1 筆");
+  assert.equal(shown.length, 1);
 });

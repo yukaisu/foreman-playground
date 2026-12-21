@@ -16,3 +16,16 @@ export function countLine(items) {
 export function visibleItems(items, onlyLeft) {
   return onlyLeft ? items.filter((i) => !i.done) : [...items];
 }
+
+/** 搜尋：只留下標題含 query 的（前後空白不算、英文不分大小寫）；query 是空的就全部。回新陣列，不改原本的。 */
+export function searchItems(items, query) {
+  const q = query.trim().toLowerCase();
+  if (q === "") return [...items];
+  return items.filter((i) => i.text.toLowerCase().includes(q));
+}
+
+/** 「找到 N 筆」：items 是真的要列出來的那份；框是空的（或只有空白）時回空字串。 */
+export function foundLine(items, query) {
+  if (query.trim() === "") return "";
+  return `找到 ${items.length} 筆`;
+}
