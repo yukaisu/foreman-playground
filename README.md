@@ -27,3 +27,5 @@ bash scripts/check.sh
 跑兩種測試：`py`（`tests/` 底下的 unittest）與 `web`（`web/*.test.mjs`，用 node 內建的測試）。
 
 對話來過 3
+合併前退回過 3
+VSCode 來過 3
