@@ -6,7 +6,7 @@ from pathlib import Path
 
 USAGE = """用法：
   python3 -m todo add <內容>
-  python3 -m todo list
+  python3 -m todo list [--undone]
   python3 -m todo done <編號>
   python3 -m todo export <檔名> [--undone]
   python3 -m todo import <檔名>"""
@@ -49,6 +49,12 @@ def line(item: dict) -> str:
     return f"{item['id']}. [{'x' if item['done'] else ' '}] {item['text']}"
 
 
+def summary_line(items: list[dict]) -> str:
+    """計數行。傳全部待辦，不是篩過的：用 --undone 時數字照樣算全部。"""
+    undone = sum(1 for i in items if not i["done"])
+    return f"共 {len(items)} 件，還有 {undone} 件沒做完"
+
+
 def export_csv(items: list[dict], path: str, undone_only: bool) -> int:
     """把待辦寫成 CSV（檔頭有 UTF-8 記號，Excel 打開中文才不會亂碼），回傳寫了幾筆。檔已存在就蓋掉。"""
     rows = [i for i in items if not (undone_only and i["done"])]
@@ -86,11 +92,16 @@ def main(argv: list[str]) -> int:
         save(items)
         print(f"加了第 {item['id']} 筆")
         return 0
-    if cmd == "list" and not rest:
+    if cmd == "list" and rest in ([], ["--undone"]):
         if not items:
             print("沒有待辦")
+            return 0
+        undone_only = rest == ["--undone"]
         for i in items:
+            if undone_only and i["done"]:
+                continue
             print(line(i))
+        print(summary_line(items))
         return 0
     if cmd == "done" and len(rest) == 1 and rest[0].isdigit():
         item = mark_done(items, int(rest[0]))

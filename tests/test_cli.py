@@ -26,18 +26,52 @@ class CliTest(unittest.TestCase):
     def test_add_then_list(self):
         self.assertEqual(self.run_cli("add", "買", "牛奶"), (0, "加了第 1 筆\n"))
         self.run_cli("add", "繳電費")
-        self.assertEqual(self.run_cli("list"), (0, "1. [ ] 買 牛奶\n2. [ ] 繳電費\n"))
+        self.assertEqual(self.run_cli("list"), (0, "1. [ ] 買 牛奶\n2. [ ] 繳電費\n共 2 件，還有 2 件沒做完\n"))
 
     def test_done_marks_one(self):
         self.run_cli("add", "買牛奶")
         self.assertEqual(self.run_cli("done", "1"), (0, "第 1 筆做完了\n"))
-        self.assertEqual(self.run_cli("list"), (0, "1. [x] 買牛奶\n"))
+        self.assertEqual(self.run_cli("list"), (0, "1. [x] 買牛奶\n共 1 件，還有 0 件沒做完\n"))
 
     def test_done_unknown(self):
         self.assertEqual(self.run_cli("done", "9"), (1, "沒有第 9 筆\n"))
 
     def test_empty_list(self):
         self.assertEqual(self.run_cli("list"), (0, "沒有待辦\n"))
+
+    def make_three(self):
+        for t in ("買牛奶", "繳電費", "訂會議室"):
+            self.run_cli("add", t)
+        self.run_cli("done", "1")
+
+    def test_list_shows_counts(self):
+        self.make_three()
+        self.assertEqual(
+            self.run_cli("list"),
+            (0, "1. [x] 買牛奶\n2. [ ] 繳電費\n3. [ ] 訂會議室\n共 3 件，還有 2 件沒做完\n"),
+        )
+
+    def test_list_undone_only(self):
+        self.make_three()
+        self.assertEqual(
+            self.run_cli("list", "--undone"),
+            (0, "2. [ ] 繳電費\n3. [ ] 訂會議室\n共 3 件，還有 2 件沒做完\n"),
+        )
+
+    def test_list_undone_all_done(self):
+        self.make_three()
+        self.run_cli("done", "2")
+        self.run_cli("done", "3")
+        self.assertEqual(self.run_cli("list", "--undone"), (0, "共 3 件，還有 0 件沒做完\n"))
+
+    def test_list_undone_empty(self):
+        self.assertEqual(self.run_cli("list", "--undone"), (0, "沒有待辦\n"))
+
+    def test_list_bad_option(self):
+        for args in (("list", "--foo"), ("list", "--undone", "--undone")):
+            code, out = self.run_cli(*args)
+            self.assertEqual(code, 2, args)
+            self.assertIn("用法", out)
 
     def test_bad_usage(self):
         code, out = self.run_cli("nope")
@@ -86,7 +120,7 @@ class CliTest(unittest.TestCase):
         self.assertEqual(self.run_cli("import", src), (0, "加了 3 筆\n"))
         self.assertEqual(
             self.run_cli("list"),
-            (0, "1. [ ] 甲\n2. [ ] 乙\n3. [ ] 訂會議室\n4. [ ] 寄報價單\n5. [ ] 買咖啡豆\n"),
+            (0, "1. [ ] 甲\n2. [ ] 乙\n3. [ ] 訂會議室\n4. [ ] 寄報價單\n5. [ ] 買咖啡豆\n共 5 件，還有 5 件沒做完\n"),
         )
 
     def test_import_with_and_without_bom(self):
@@ -107,7 +141,7 @@ class CliTest(unittest.TestCase):
         src = self.path("a.csv")
         Path(src).write_text("事項,備註\n訂會議室,週五\n\n,沒有事項\n寄報價單,\n", encoding="utf-8")
         self.assertEqual(self.run_cli("import", src), (0, "加了 2 筆\n"))
-        self.assertEqual(self.run_cli("list"), (0, "1. [ ] 訂會議室\n2. [ ] 寄報價單\n"))
+        self.assertEqual(self.run_cli("list"), (0, "1. [ ] 訂會議室\n2. [ ] 寄報價單\n共 2 件，還有 2 件沒做完\n"))
 
     def test_export_then_import_roundtrip(self):
         texts = ["有,逗號", '有"雙引號"', "有\n換行"]
@@ -144,7 +178,7 @@ class CliTest(unittest.TestCase):
             self.run_cli("import", src), (1, "讀不懂這個檔的文字編碼，請存成 CSV UTF-8 再匯入\n")
         )
         self.assertEqual(self.store_bytes(), before)
-        self.assertEqual(self.run_cli("list"), (0, "1. [ ] 原本的\n"))
+        self.assertEqual(self.run_cli("list"), (0, "1. [ ] 原本的\n共 1 件，還有 1 件沒做完\n"))
 
     def test_export_import_bad_usage(self):
         for args in (("export",), ("export", self.path("a.csv"), "--foo"), ("import",)):
@@ -158,6 +192,7 @@ class CliTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("export <檔名> [--undone]", out)
         self.assertIn("import <檔名>", out)
+        self.assertIn("list [--undone]", out)
 
 
 if __name__ == "__main__":
