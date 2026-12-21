@@ -31,3 +31,5 @@ bash scripts/check.sh
 合併前退回過 3
 VSCode 來過 3
 對話來過 4
+合併前退回過 4
+VSCode 來過 4
