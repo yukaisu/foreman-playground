@@ -15,6 +15,7 @@ python3 -m todo import 別人的.csv # 把表格每一列加成一筆待辦
 python3 -m todo tally-3           # 只印沒做完、做完了各幾件
 python3 -m todo tally-4           # 跟 tally-3 一樣，印沒做完、做完了各幾件
 python3 -m todo tally-5           # 跟 tally-3 一樣，印沒做完、做完了各幾件
+python3 -m todo tally-6           # 跟 tally-3 一樣，印沒做完、做完了各幾件
 ```
 
 待辦存在 repo 根目錄的 `todo.json`（不進版控）。網頁 `web/index.html` 讀同一份檔：在 repo 根目錄跑
@@ -37,3 +38,4 @@ VSCode 來過 4
 對話來過 5
 合併前退回過 5
 VSCode 來過 5
+對話來過 6
