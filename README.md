@@ -8,6 +8,7 @@
 ```
 python3 -m todo add "買牛奶"      # 加一筆，印出編號
 python3 -m todo list              # 列出全部
+python3 -m todo list --undone     # 只列還沒做完的
 python3 -m todo done 1            # 把第 1 筆標成做完
 python3 -m todo export 待辦.csv   # 存成表格檔；加 --undone 只存沒做完的
 python3 -m todo import 別人的.csv # 把表格每一列加成一筆待辦
