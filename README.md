@@ -22,6 +22,7 @@ python3 -m todo tally-11          # 跟 tally-3 一樣，印沒做完、做完�
 python3 -m todo tally-12          # 跟 tally-3 一樣，印沒做完、做完了各幾件
 python3 -m todo tally-13          # 跟 tally-3 一樣，印沒做完、做完了各幾件
 python3 -m todo tally-14          # 跟 tally-3 一樣，印沒做完、做完了各幾件
+python3 -m todo tally-15          # 跟 tally-3 一樣，印沒做完、做完了各幾件
 ```
 
 待辦存在 repo 根目錄的 `todo.json`（不進版控）。網頁 `web/index.html` 讀同一份檔：在 repo 根目錄跑

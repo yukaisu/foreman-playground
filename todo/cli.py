@@ -1,4 +1,4 @@
-"""待辦的讀寫與十五個指令。待辦存在 todo.json：[{"id": 1, "text": "買牛奶", "done": false}, …]。"""
+"""待辦的讀寫與十六個指令。待辦存在 todo.json：[{"id": 1, "text": "買牛奶", "done": false}, …]。"""
 import csv
 import json
 import os
@@ -19,7 +19,8 @@ USAGE = """用法：
   python3 -m todo tally-11
   python3 -m todo tally-12
   python3 -m todo tally-13
-  python3 -m todo tally-14"""
+  python3 -m todo tally-14
+  python3 -m todo tally-15"""
 
 
 def store_path() -> Path:
@@ -66,7 +67,7 @@ def summary_line(items: list[dict]) -> str:
 
 
 def tally_lines(items: list[dict]) -> list[str]:
-    """tally-3 到 tally-7、tally-10、tally-11、tally-12、tally-13、tally-14 印的兩行：沒做完幾件、做完了幾件，沒做完的在前。沒有待辦時兩組都是 0 件。"""
+    """tally-3 到 tally-7、tally-10、tally-11、tally-12、tally-13、tally-14、tally-15 印的兩行：沒做完幾件、做完了幾件，沒做完的在前。沒有待辦時兩組都是 0 件。"""
     undone = sum(1 for i in items if not i["done"])
     return [f"沒做完：{undone} 件", f"做完了：{len(items) - undone} 件"]
 
@@ -187,6 +188,10 @@ def main(argv: list[str]) -> int:
             print(t)
         return 0
     if cmd == "tally-14" and not rest:
+        for t in tally_lines(items):
+            print(t)
+        return 0
+    if cmd == "tally-15" and not rest:
         for t in tally_lines(items):
             print(t)
         return 0
