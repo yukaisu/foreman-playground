@@ -1,0 +1,9 @@
+name: chaos
+
+on: push
+
+jobs:
+  chaos:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo chaos-9t081
