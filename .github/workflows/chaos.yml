@@ -1,0 +1,11 @@
+name: chaos
+
+on: push
+
+permissions: {}
+
+jobs:
+  chaos:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo chaos-13t081
