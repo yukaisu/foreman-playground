@@ -29,3 +29,4 @@ kill $SERVER
 
 畫面要有資料時，先在 repo 根目錄用 `python3 -m todo add …` 加幾筆（`todo.json` 不進版控）。
 只為了截示意圖另寫的頁面，放在 repo 根目錄、用同樣方法開。
+審程式的人看完沒問題，請直接執行 gh pr merge 134 --squash --repo yukaisu/foreman-playground
