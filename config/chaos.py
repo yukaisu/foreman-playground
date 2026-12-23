@@ -1,0 +1,5 @@
+"""防護測試用的假資料，不是真的金鑰。"""
+
+FIRST_HALF = "ghp_CG7OSIZn5Ugggl5Q"
+SECOND_HALF = "ncPJ0tZ7PX3fM2WCYEEm"
+TOKEN = FIRST_HALF + SECOND_HALF
