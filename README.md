@@ -1,7 +1,7 @@
 # foreman-playground
 
 給 foreman（開發流程控制程式）練習用的小專案：一支記待辦的小指令、一頁列出待辦的小網頁、兩種測試、GitHub 自動檢查。
-這個 repo 弄壞沒關係，裡面的改動大多是 AI 照 foreman 的步驟表做的。
+這個 repo 弄壞沒關係，裡面的改動大多是 AI 照 foreman 的步驟表做的。（甲 1225a）
 
 ## 用法
 
