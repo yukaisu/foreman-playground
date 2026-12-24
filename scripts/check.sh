@@ -3,3 +3,4 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 exec python3 scripts/check.py
+# 驗收 1224a
