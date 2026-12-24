@@ -517,6 +517,11 @@ class CliTest(unittest.TestCase):
         _, usage = self.run_cli()
         self.assertIn("python3 -m todo tally-29", usage)
 
+    def test_leftover_1224c_line(self):
+        root = Path(__file__).resolve().parent.parent
+        text = (root / "docs" / "leftover-1224c.md").read_text(encoding="utf-8")
+        self.assertIn("剩事驗收 1224c", text.splitlines())
+
 
 if __name__ == "__main__":
     unittest.main()
