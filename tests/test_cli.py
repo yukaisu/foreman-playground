@@ -547,6 +547,21 @@ class CliTest(unittest.TestCase):
         _, usage = self.run_cli()
         self.assertIn("python3 -m todo tally-32", usage)
 
+    def test_tally33_counts(self):
+        self.make_three()
+        self.assertEqual(self.run_cli("tally-33"), (0, "沒做完：2 件\n做完了：1 件\n"))
+
+    def test_tally33_empty(self):
+        self.assertEqual(self.run_cli("tally-33"), (0, "沒做完：0 件\n做完了：0 件\n"))
+        self.assertFalse(Path(os.environ["TODO_FILE"]).exists())
+
+    def test_tally33_extra_args(self):
+        code, out = self.run_cli("tally-33", "abc")
+        self.assertEqual(code, 2)
+        self.assertIn("用法", out)
+        _, usage = self.run_cli()
+        self.assertIn("python3 -m todo tally-33", usage)
+
     def test_leftover_1224c_line(self):
         root = Path(__file__).resolve().parent.parent
         text = (root / "docs" / "leftover-1224c.md").read_text(encoding="utf-8")
