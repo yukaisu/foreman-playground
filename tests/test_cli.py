@@ -714,6 +714,21 @@ class CliTest(unittest.TestCase):
         _, usage = self.run_cli()
         self.assertIn("python3 -m todo tally-45", usage)
 
+    def test_tally46_counts(self):
+        self.make_three()
+        self.assertEqual(self.run_cli("tally-46"), (0, "沒做完：2 件\n做完了：1 件\n"))
+
+    def test_tally46_empty(self):
+        self.assertEqual(self.run_cli("tally-46"), (0, "沒做完：0 件\n做完了：0 件\n"))
+        self.assertFalse(Path(os.environ["TODO_FILE"]).exists())
+
+    def test_tally46_extra_args(self):
+        code, out = self.run_cli("tally-46", "abc")
+        self.assertEqual(code, 2)
+        self.assertIn("用法", out)
+        _, usage = self.run_cli()
+        self.assertIn("python3 -m todo tally-46", usage)
+
     def test_today1225p_counts(self):
         self.make_three()
         with mock.patch.dict(os.environ, {"TODO_TODAY": "20261225"}):
