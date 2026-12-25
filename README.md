@@ -52,6 +52,7 @@ python3 -m todo tally-47          # 跟 tally-3 一樣，印沒做完、做完�
 python3 -m todo tally-48          # 跟 tally-3 一樣，印沒做完、做完了各幾件
 python3 -m todo tally-49          # 跟 tally-3 一樣，印沒做完、做完了各幾件
 python3 -m todo tally-50          # 跟 tally-3 一樣，印沒做完、做完了各幾件
+python3 -m todo tally-51          # 跟 tally-3 一樣，印沒做完、做完了各幾件
 python3 -m todo count-1225y       # 只印一行：全部幾件、還有幾件沒做完
 ```
 
@@ -187,3 +188,6 @@ VSCode 來過 49
 對話來過 50
 合併前退回過 50
 VSCode 來過 50
+對話來過 51
+合併前退回過 51
+VSCode 來過 51
