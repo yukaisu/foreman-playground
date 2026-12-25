@@ -45,6 +45,7 @@ python3 -m todo tally-38          # 跟 tally-3 一樣，印沒做完、做完�
 python3 -m todo tally-39          # 跟 tally-3 一樣，印沒做完、做完了各幾件
 python3 -m todo tally-41          # 跟 tally-3 一樣，印沒做完、做完了各幾件
 python3 -m todo tally-43          # 跟 tally-3 一樣，印沒做完、做完了各幾件
+python3 -m todo tally-44          # 跟 tally-3 一樣，印沒做完、做完了各幾件
 ```
 
 待辦存在 repo 根目錄的 `todo.json`（不進版控）。網頁 `web/index.html` 讀同一份檔：在 repo 根目錄跑
@@ -158,3 +159,6 @@ VSCode 來過 41
 對話來過 43
 合併前退回過 43
 VSCode 來過 43
+對話來過 44
+合併前退回過 44
+VSCode 來過 44
