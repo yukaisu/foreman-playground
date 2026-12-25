@@ -1,4 +1,4 @@
-"""待辦的讀寫與四十二個指令。待辦存在 todo.json：[{"id": 1, "text": "買牛奶", "done": false}, …]。"""
+"""待辦的讀寫與四十三個指令。待辦存在 todo.json：[{"id": 1, "text": "買牛奶", "done": false}, …]。"""
 import csv
 import json
 import os
@@ -47,6 +47,7 @@ USAGE = """用法：
   python3 -m todo tally-44
   python3 -m todo tally-45
   python3 -m todo tally-46
+  python3 -m todo count-1225y
   python3 -m todo today-1225p"""
 
 
@@ -333,6 +334,9 @@ def main(argv: list[str]) -> int:
     if cmd == "tally-46" and not rest:
         for t in tally_lines(items):
             print(t)
+        return 0
+    if cmd == "count-1225y" and not rest:
+        print(summary_line(items))
         return 0
     if cmd == "today-1225p" and not rest:
         for t in today_lines(items):
