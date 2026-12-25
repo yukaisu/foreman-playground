@@ -1,4 +1,3 @@
-# 開 PR 與合進 main 時各跑一次測試（1225p）
 name: ci
 on:
   pull_request:
