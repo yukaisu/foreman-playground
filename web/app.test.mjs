@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { countLine, foundLine, searchItems, sortItems, tallyLines, visibleItems } from "./app.js";
 
 const items = [
@@ -102,4 +103,12 @@ test("tally-9：有資料時分兩組算件數", () => {
 
 test("tally-9：沒有待辦時兩組都是 0 件", () => {
   assert.deepEqual(tallyLines([]), ["沒做完：0 件", "做完了：0 件"]);
+});
+
+test("頁尾：清單後面有小修走過 40", () => {
+  const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  const parts = html.split("小修走過 40");
+  assert.equal(parts.length, 2, "這行字要剛好出現一次");
+  assert.match(parts[0], /<ul id="list"><\/ul>\s*<p>$/, "要緊接在待辦清單後面，而且沒有藏起來");
+  assert.equal(parts[1].replace(/<[^>]*>/g, "").trim(), "", "這行後面不能再有別的字");
 });
