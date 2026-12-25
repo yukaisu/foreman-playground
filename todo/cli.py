@@ -1,7 +1,8 @@
-"""待辦的讀寫與三十七個指令。待辦存在 todo.json：[{"id": 1, "text": "買牛奶", "done": false}, …]。"""
+"""待辦的讀寫與三十八個指令。待辦存在 todo.json：[{"id": 1, "text": "買牛奶", "done": false}, …]。"""
 import csv
 import json
 import os
+from datetime import date, datetime
 from pathlib import Path
 
 USAGE = """用法：
@@ -41,7 +42,8 @@ USAGE = """用法：
   python3 -m todo tally-37
   python3 -m todo tally-38
   python3 -m todo tally-39
-  python3 -m todo tally-41"""
+  python3 -m todo tally-41
+  python3 -m todo today-1225p"""
 
 
 def store_path() -> Path:
@@ -91,6 +93,18 @@ def tally_lines(items: list[dict]) -> list[str]:
     """tally-3 到 tally-7、tally-10、tally-11、tally-12、tally-13、tally-14、tally-15、tally-16、tally-17、tally-18、tally-19、tally-20、tally-21、tally-22、tally-23、tally-24、tally-28、tally-29、tally-31、tally-32、tally-33、tally-34、tally-35、tally-36、tally-37、tally-38、tally-39、tally-41 印的兩行：沒做完幾件、做完了幾件，沒做完的在前。沒有待辦時兩組都是 0 件。"""
     undone = sum(1 for i in items if not i["done"])
     return [f"沒做完：{undone} 件", f"做完了：{len(items) - undone} 件"]
+
+
+def today() -> date:
+    """預設是電腦當天的日期；測試可以用 TODO_TODAY 指定日期，寫成 20261225 這樣。"""
+    raw = os.environ.get("TODO_TODAY")
+    return datetime.strptime(raw, "%Y%m%d").date() if raw else date.today()
+
+
+def today_lines(items: list[dict]) -> list[str]:
+    """today-1225p 印的兩行：今天的日期（斜線、月日補滿兩位）、還有幾件沒做完。"""
+    undone = sum(1 for i in items if not i["done"])
+    return [today().strftime("%Y/%m/%d"), f"還有 {undone} 件沒做完"]
 
 
 def export_csv(items: list[dict], path: str, undone_only: bool) -> int:
@@ -298,6 +312,10 @@ def main(argv: list[str]) -> int:
         return 0
     if cmd == "tally-41" and not rest:
         for t in tally_lines(items):
+            print(t)
+        return 0
+    if cmd == "today-1225p" and not rest:
+        for t in today_lines(items):
             print(t)
         return 0
     print(USAGE)

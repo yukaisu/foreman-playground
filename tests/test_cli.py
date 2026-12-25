@@ -3,7 +3,9 @@ import io
 import os
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
+from unittest import mock
 
 from todo import cli
 
@@ -666,6 +668,33 @@ class CliTest(unittest.TestCase):
         self.assertIn("用法", out)
         _, usage = self.run_cli()
         self.assertIn("python3 -m todo tally-41", usage)
+
+    def test_today1225p_counts(self):
+        self.make_three()
+        with mock.patch.dict(os.environ, {"TODO_TODAY": "20261225"}):
+            self.assertEqual(self.run_cli("today-1225p"), (0, "2026/12/25\n還有 2 件沒做完\n"))
+
+    def test_today1225p_empty(self):
+        with mock.patch.dict(os.environ, {"TODO_TODAY": "20261225"}):
+            self.assertEqual(self.run_cli("today-1225p"), (0, "2026/12/25\n還有 0 件沒做完\n"))
+        self.assertFalse(Path(os.environ["TODO_FILE"]).exists())
+
+    def test_today1225p_pads_date(self):
+        with mock.patch.dict(os.environ, {"TODO_TODAY": "20270105"}):
+            self.assertEqual(self.run_cli("today-1225p"), (0, "2027/01/05\n還有 0 件沒做完\n"))
+
+    def test_today1225p_uses_clock_when_unset(self):
+        with mock.patch.dict(os.environ), mock.patch.object(cli, "date") as fake:
+            os.environ.pop("TODO_TODAY", None)
+            fake.today.return_value = date(2027, 3, 4)
+            self.assertEqual(self.run_cli("today-1225p"), (0, "2027/03/04\n還有 0 件沒做完\n"))
+
+    def test_today1225p_extra_args(self):
+        code, out = self.run_cli("today-1225p", "abc")
+        self.assertEqual(code, 2)
+        self.assertIn("用法", out)
+        _, usage = self.run_cli()
+        self.assertIn("python3 -m todo today-1225p", usage)
 
     def test_leftover_1224c_line(self):
         root = Path(__file__).resolve().parent.parent
