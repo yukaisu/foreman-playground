@@ -1,4 +1,4 @@
-"""待辦的讀寫與五十一個指令。待辦存在 todo.json：[{"id": 1, "text": "買牛奶", "done": false}, …]。"""
+"""待辦的讀寫與五十二個指令。待辦存在 todo.json：[{"id": 1, "text": "買牛奶", "done": false}, …]。"""
 import csv
 import json
 import os
@@ -56,6 +56,7 @@ USAGE = """用法：
   python3 -m todo tally-57
   python3 -m todo tally-58
   python3 -m todo count-1225y
+  python3 -m todo longest-1226
   python3 -m todo today-1225p"""
 
 
@@ -118,6 +119,11 @@ def today_lines(items: list[dict]) -> list[str]:
     """today-1225p 印的兩行：今天的日期（斜線、月日補滿兩位）、還有幾件沒做完。"""
     undone = sum(1 for i in items if not i["done"])
     return [today().strftime("%Y/%m/%d"), f"還有 {undone} 件沒做完"]
+
+
+def longest(items: list[dict]) -> dict | None:
+    """longest-1226 印的那一件：內容字數最多的，做完的也算；一樣長時回傳先加的，沒有待辦時回傳 None。"""
+    return max(items, key=lambda i: len(i["text"]), default=None)
 
 
 def export_csv(items: list[dict], path: str, undone_only: bool) -> int:
@@ -377,6 +383,10 @@ def main(argv: list[str]) -> int:
         return 0
     if cmd == "count-1225y" and not rest:
         print(summary_line(items))
+        return 0
+    if cmd == "longest-1226" and not rest:
+        item = longest(items)
+        print("沒有待辦" if item is None else line(item))
         return 0
     if cmd == "today-1225p" and not rest:
         for t in today_lines(items):

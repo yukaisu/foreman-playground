@@ -893,6 +893,38 @@ class CliTest(unittest.TestCase):
         _, usage = self.run_cli()
         self.assertIn("python3 -m todo today-1225p", usage)
 
+    def test_longest1226_picks_longest(self):
+        self.run_cli("add", "買牛奶")
+        self.run_cli("add", "打電話給房東")
+        self.assertEqual(self.run_cli("longest-1226"), (0, "2. [ ] 打電話給房東\n"))
+        self.run_cli("add", "繳電費")
+        self.assertEqual(self.run_cli("longest-1226"), (0, "2. [ ] 打電話給房東\n"))
+
+    def test_longest1226_tie_prints_first_added(self):
+        self.run_cli("add", "買牛奶")
+        self.run_cli("add", "繳電費")
+        self.assertEqual(self.run_cli("longest-1226"), (0, "1. [ ] 買牛奶\n"))
+
+    def test_longest1226_empty(self):
+        self.assertEqual(self.run_cli("longest-1226"), (0, "沒有待辦\n"))
+        self.assertFalse(Path(os.environ["TODO_FILE"]).exists())
+
+    def test_longest1226_includes_done(self):
+        self.run_cli("add", "買牛奶")
+        self.run_cli("add", "打電話給房東")
+        self.run_cli("done", "2")
+        self.assertEqual(self.run_cli("longest-1226"), (0, "2. [x] 打電話給房東\n"))
+
+    def test_longest1226_counts_every_character(self):
+        self.run_cli("add", "買牛奶")
+        self.run_cli("add", "a, b")
+        self.assertEqual(self.run_cli("longest-1226"), (0, "2. [ ] a, b\n"))
+
+    def test_longest1226_extra_args(self):
+        self.assertEqual(self.run_cli("longest-1226", "abc"), (2, cli.USAGE + "\n"))
+        _, usage = self.run_cli()
+        self.assertIn("  python3 -m todo longest-1226", usage.splitlines())
+
     def test_leftover_1224c_line(self):
         root = Path(__file__).resolve().parent.parent
         text = (root / "docs" / "leftover-1224c.md").read_text(encoding="utf-8")
