@@ -11,6 +11,7 @@ const items = sortItems(await load());
 document.getElementById("count").textContent = countLine(items);
 const [undoneLine, doneLine] = tallyLines(items); // 算的是全部待辦，搜尋、打勾時不變
 document.getElementById("tally-lines").replaceChildren(undoneLine, document.createElement("br"), doneLine);
+document.getElementById("tally-52-lines").replaceChildren(undoneLine, document.createElement("br"), doneLine);
 const box = document.getElementById("only-left");
 box.checked = false; // 每次打開都是沒勾、列全部
 const search = document.getElementById("search");
