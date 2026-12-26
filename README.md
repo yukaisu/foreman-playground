@@ -57,7 +57,7 @@ python3 -m todo tally-53          # 跟 tally-3 一樣，印沒做完、做完�
 python3 -m todo tally-57          # 跟 tally-3 一樣，印沒做完、做完了各幾件
 python3 -m todo tally-58          # 跟 tally-3 一樣，印沒做完、做完了各幾件
 python3 -m todo count-1225y       # 只印一行：全部幾件、還有幾件沒做完
-python3 -m todo longest-1226      # 印內容字數最多的那一件待辦；一樣長時印先加的
+python3 -m todo longest-1226      # 印出字最多的那件待辦
 ```
 
 待辦存在 repo 根目錄的 `todo.json`（不進版控）。網頁 `web/index.html` 讀同一份檔：在 repo 根目錄跑
