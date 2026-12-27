@@ -59,6 +59,7 @@ python3 -m todo tally-58          # 跟 tally-3 一樣，印沒做完、做完�
 python3 -m todo tally-59          # 跟 tally-3 一樣，印沒做完、做完了各幾件
 python3 -m todo tally-60          # 跟 tally-3 一樣，印沒做完、做完了各幾件
 python3 -m todo tally-61          # 跟 tally-3 一樣，印沒做完、做完了各幾件
+python3 -m todo tally-62          # 跟 tally-3 一樣，印沒做完、做完了各幾件
 python3 -m todo count-1225y       # 只印一行：全部幾件、還有幾件沒做完
 python3 -m todo longest-1226      # 印出字最多的那件待辦
 ```
@@ -219,3 +220,6 @@ VSCode 來過 60
 對話來過 61
 VSCode 來過 61
 合併前退回過 61
+對話來過 62
+VSCode 來過 62
+合併前退回過 62
